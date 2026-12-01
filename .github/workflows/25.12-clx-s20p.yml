@@ -8,7 +8,7 @@ env:
   #CONFIG_FILE: 25.12/mt7986-clx-s20p.config
   #CONFIG_FILE: 25.12/s20pc.config
   DEVICE_NAME: 25.12-clx-s20p
-  REPO_URL: https://github.com/NyakoWW/immortalwrt-mt798x-rebase
+  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
   REPO_BRANCH: 25.12
   CONFIG_FILE: 25.12/mt7986-clx-s20p.config
   DIY_P1_SH: 25.12/diy-part1.sh
@@ -107,6 +107,12 @@ jobs:
       run: |
         df -hT "$PWD"
         git clone "$REPO_URL" -b "$REPO_BRANCH" --single-branch --depth=1 openwrt
+        # optional pin: checkout exact commit when REPO_COMMIT is set
+        if [ -n "${REPO_COMMIT:-}" ]; then
+          git -C openwrt fetch --depth=1 origin "$REPO_COMMIT"
+          git -C openwrt checkout --detach FETCH_HEAD
+          git -C openwrt log --oneline -1
+        fi
         ln -sf /workdir/openwrt "$GITHUB_WORKSPACE/openwrt"
 
     # =========================================================
