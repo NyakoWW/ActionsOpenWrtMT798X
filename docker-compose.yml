@@ -1,0 +1,31 @@
+# =============================================================================
+# OpenWrt 编译容器编排
+#
+# 用法:
+#   docker compose build                          # 构建镜像 (只第一次/更新依赖时)
+#   docker compose run --rm build latest          # 编译 latest
+#   docker compose run --rm build premerge        # 编译 premerge
+#
+#   # 后台跑 + 看日志:
+#   docker compose run --rm -d --name owrt-latest build latest
+#   docker logs -f owrt-latest
+# =============================================================================
+services:
+  build:
+    build: .
+    image: openwrt-build
+    # bash 命令行透传: docker compose run build premerge -> ./build-local.sh premerge
+    volumes:
+      - .:/src                          # Actions 仓库 (脚本 + config)
+      - owrt-workdir:/workdir           # 编译树 + dl 缓存 + 工具链 (持久化!)
+    environment:
+      JOBS: ${JOBS:-}                   # 留空 = 容器内 nproc 自动
+      DISABLE_PACKAGES: ${DISABLE_PACKAGES:-nano}
+      KEEP_I18N: ${KEEP_I18N:-base}
+      # CLEAN: "1"                      # 取消注释 = 清树重编 (保 dl 缓存)
+    # 编译吃内存, 宿主机内存紧张时可以限一下 + 给 swap 空间:
+    # mem_limit: 12g
+    # memswap_limit: 24g
+
+volumes:
+  owrt-workdir:                         # 命名卷, 重建容器不丢编译缓存
