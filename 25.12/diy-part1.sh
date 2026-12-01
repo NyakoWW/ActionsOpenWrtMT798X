@@ -121,8 +121,7 @@ fi
 #git clone https://github.com/sbwml/luci-app-mosdns -b v5 package/custom/mosdns
 #git clone https://github.com/sbwml/v2ray-geodata package/custom/v2ray-geodata
 
-#rm -rf feeds/packages/lang/golang
-#git clone https://github.com/sbwml/packages_lang_golang -b 26.x feeds/packages/lang/golang
+# (golang replacement moved below feeds update, uses 27.x for xray-core go>=1.27)
 
 # VPN
 git clone --depth=1 https://github.com/EasyTier/luci-app-easytier.git package/custom/easytier
@@ -143,5 +142,9 @@ sed -i 's/+luci-theme-bootstrap/+luci-theme-argon/g; s/default Bootstrap theme/A
 #sed -i 's/+luci-theme-bootstrap/+luci-theme-aurora/g; s/default Bootstrap theme/Aurora theme/g' feeds/luci/collections/luci-light/Makefile
 
 ./scripts/feeds update -a
+
+# replace golang with 1.27+ (xray-core 26.x requires go >= 1.27, feed ships 1.26)
+rm -rf feeds/packages/lang/golang
+git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
 #./scripts/feeds install -a
 ./scripts/feeds install -a
